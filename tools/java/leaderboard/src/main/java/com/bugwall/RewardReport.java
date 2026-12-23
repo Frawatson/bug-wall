@@ -87,7 +87,7 @@ public final class RewardReport {
         int total = 0;
         for (Row r : rows) total += r.points();
         System.out.println("author\tpoints\ttier");
-        for (int i = 0; i <= rows.size(); i++) {
+        for (int i = 0; i < rows.size(); i++) {
             Row r = rows.get(i);
             String tier = tierFor(r.points(), total);
             if (tier == "gold") {
