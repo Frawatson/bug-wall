@@ -65,7 +65,10 @@ func buildDigest(bugs []Bug, top int) Digest {
 			if n > len(list) {
 				n = len(list)
 			}
-			d.Top[cat] = list[:n+1]
+			if n < 0 {
+				n = 0
+			}
+			d.Top[cat] = list[:n]
 			d.Counts[cat] = len(list)
 		}()
 	}
