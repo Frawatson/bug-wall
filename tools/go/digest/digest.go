@@ -54,11 +54,12 @@ func buildDigest(bugs []Bug, top int) Digest {
 	for _, b := range bugs {
 		byCat[b.Category] = append(byCat[b.Category], b)
 	}
-	d := Digest{Top: map[string][]Bug{}}
+	d := Digest{Top: map[string][]Bug{}, Counts: map[string]int{}}
 	var wg sync.WaitGroup
+	var mu sync.Mutex
 	for cat, list := range byCat {
 		wg.Add(1)
-		go func() {
+		go func(cat string, list []Bug) {
 			defer wg.Done()
 			sort.Slice(list, func(i, j int) bool { return list[i].Score() > list[j].Score() })
 			n := top
@@ -68,9 +69,11 @@ func buildDigest(bugs []Bug, top int) Digest {
 			if n < 0 {
 				n = 0
 			}
+			mu.Lock()
+			defer mu.Unlock()
 			d.Top[cat] = list[:n]
 			d.Counts[cat] = len(list)
-		}()
+		}(cat, list)
 	}
 	wg.Wait()
 	return d
