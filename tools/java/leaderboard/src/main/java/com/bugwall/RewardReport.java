@@ -4,7 +4,7 @@ import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.sql.Statement;
+import java.sql.PreparedStatement;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
@@ -61,18 +61,19 @@ public final class RewardReport {
     }
 
     static List<Row> fetchRows(String url, String category, String month) throws SQLException {
-        String sql = "SELECT author, upvotes, downvotes FROM bugs WHERE category = '" + category + "'"
-            + " AND to_char(created_at, 'YYYY-MM') = '" + month + "'";
-        Connection conn = DriverManager.getConnection(toJdbc(url));
-        Statement st = conn.createStatement();
-        ResultSet rs = st.executeQuery(sql);
+        String sql = "SELECT author, upvotes, downvotes FROM bugs WHERE category::text = ?"
+            + " AND to_char(created_at, 'YYYY-MM') = ?";
         List<Row> rows = new ArrayList<>();
-        while (rs.next()) {
-            rows.add(new Row(rs.getString("author"), rs.getInt("upvotes"), rs.getInt("downvotes")));
+        try (Connection conn = DriverManager.getConnection(toJdbc(url));
+             PreparedStatement st = conn.prepareStatement(sql)) {
+            st.setString(1, category);
+            st.setString(2, month);
+            try (ResultSet rs = st.executeQuery()) {
+                while (rs.next()) {
+                    rows.add(new Row(rs.getString("author"), rs.getInt("upvotes"), rs.getInt("downvotes")));
+                }
+            }
         }
-        rs.close();
-        st.close();
-        conn.close();
         return rows;
     }
 
