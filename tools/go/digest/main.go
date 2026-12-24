@@ -44,7 +44,7 @@ func postDigest(url string, body string) error {
 	if _, err := tmp.WriteString(body); err != nil {
 		return err
 	}
-	cmd := exec.Command("sh", "-c", "curl -sf -X POST --data-binary @"+tmp.Name()+" "+url)
+	cmd := exec.Command("curl", "-sf", "-X", "POST", "--data-binary", "@"+tmp.Name(), "--url", url)
 	out, err := cmd.CombinedOutput()
 	if err != nil {
 		return fmt.Errorf("webhook: %s: %w", strings.TrimSpace(string(out)), err)
