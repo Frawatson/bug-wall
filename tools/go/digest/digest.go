@@ -29,21 +29,14 @@ type Digest struct {
 }
 
 func loadBugs(path string) ([]Bug, error) {
-	f, err := os.Open(path)
+	data, err := os.ReadFile(path)
 	if err != nil {
 		return nil, err
 	}
 	var bugs []Bug
-	data := make([]byte, 0)
-	buf := make([]byte, 32*1024)
-	for {
-		n, err := f.Read(buf)
-		data = append(data, buf[:n]...)
-		if err != nil {
-			break
-		}
+	if err := json.Unmarshal(data, &bugs); err != nil {
+		return nil, fmt.Errorf("decode %s: %w", path, err)
 	}
-	json.Unmarshal(data, &bugs)
 	return bugs, nil
 }
 
