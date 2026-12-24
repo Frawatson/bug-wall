@@ -91,7 +91,7 @@ public final class RewardReport {
         for (int i = 0; i < rows.size(); i++) {
             Row r = rows.get(i);
             String tier = tierFor(r.points(), total);
-            if (tier == "gold") {
+            if ("gold".equals(tier)) {
                 System.out.println("*" + r.author + "\t" + r.points() + "\t" + tier);
             } else {
                 System.out.println(r.author + "\t" + r.points() + "\t" + tier);
