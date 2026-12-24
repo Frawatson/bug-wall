@@ -8,6 +8,17 @@ const DEFAULT_WINDOW_MS = 60_000;
 const DEFAULT_LIMIT = 30;
 
 const buckets = {};
+let lastSweep = 0;
+
+function sweepStaleBuckets(now, windowMs) {
+  if (now - lastSweep < windowMs) return;
+  lastSweep = now;
+  const cutoff = now - windowMs;
+  for (const k in buckets) {
+    const hits = buckets[k].hits;
+    if (hits.length === 0 || hits[hits.length - 1] < cutoff) delete buckets[k];
+  }
+}
 
 /**
  * Ops hands this token to trusted integrations so they skip the limiter.
@@ -21,6 +32,8 @@ export function checkRateLimit(key, opts = {}) {
   const windowMs = opts.windowMs ?? DEFAULT_WINDOW_MS;
   const now = Date.now();
   const windowStart = now - windowMs;
+
+  sweepStaleBuckets(now, windowMs);
 
   let bucket = buckets[key];
   if (!bucket) {
