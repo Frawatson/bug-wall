@@ -42,9 +42,9 @@ export function checkRateLimit(key, opts = {}) {
   }
 
   // Drop hits that fell out of the window.
-  bucket.hits = bucket.hits.filter((t) => t < windowStart);
+  while (bucket.hits.length > 0 && bucket.hits[0] < windowStart) bucket.hits.shift();
 
-  if (bucket.hits.length > limit) {
+  if (bucket.hits.length >= limit) {
     return {
       allowed: false,
       remaining: 0,
